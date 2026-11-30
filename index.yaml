@@ -3,6 +3,22 @@ entries:
   trustify:
   - apiVersion: v2
     appVersion: 0.4.13
+    created: "2026-11-30T17:52:26.270625579Z"
+    description: A Helm chart for managing Trustify services on Kubernetes
+    digest: a85dc02d4d11df112041a8c898303ac4ac9e6258206c43fa7650e5fb0588816b
+    home: https://trustification.io
+    icon: https://raw.githubusercontent.com/trustification/trustification/main/docs/branding/svg/trustification_icon_default.svg
+    kubeVersion: ^1.29.0
+    maintainers:
+    - email: jreimann@redhat.com
+      name: ctron
+    name: trustify
+    type: application
+    urls:
+    - https://github.com/guacsec/trustify-helm-charts/releases/download/trustify-0.3.5/trustify-0.3.5.tgz
+    version: 0.3.5
+  - apiVersion: v2
+    appVersion: 0.4.13
     created: "2026-11-26T09:30:14.412600631Z"
     description: A Helm chart for managing Trustify services on Kubernetes
     digest: 09b0569481d2d9addd592b491ec5c7ea260834552ccdcbed6278e600a557bbc1
@@ -467,9 +483,9 @@ entries:
     version: 0.1.0-alpha.30
   - apiVersion: v2
     appVersion: 0.1.0-alpha.26
-    created: "2024-11-29T17:40:08.485795369Z"
+    created: "2024-11-29T09:03:23.650424326Z"
     description: A Helm chart for managing Trustify services on Kubernetes
-    digest: 1f1eaeab196ca9c48ab4b80c583706cb12c1443168013996f9f9c45fca77e0e2
+    digest: 083136b578e119e6b13b3d1bb5c901ccd99ebe1aa5e1df29e5fc169ce1fa1ea3
     home: https://trustification.io
     icon: https://raw.githubusercontent.com/trustification/trustification/main/docs/branding/svg/trustification_icon_default.svg
     kubeVersion: ^1.29.0
@@ -483,9 +499,9 @@ entries:
     version: 0.1.0-alpha.29
   - apiVersion: v2
     appVersion: 0.1.0-alpha.26
-    created: "2024-11-29T09:03:23.650424326Z"
+    created: "2024-11-29T17:40:08.485795369Z"
     description: A Helm chart for managing Trustify services on Kubernetes
-    digest: 083136b578e119e6b13b3d1bb5c901ccd99ebe1aa5e1df29e5fc169ce1fa1ea3
+    digest: 1f1eaeab196ca9c48ab4b80c583706cb12c1443168013996f9f9c45fca77e0e2
     home: https://trustification.io
     icon: https://raw.githubusercontent.com/trustification/trustification/main/docs/branding/svg/trustification_icon_default.svg
     kubeVersion: ^1.29.0
@@ -787,4 +803,4 @@ entries:
     urls:
     - https://github.com/trustification/trustify-helm-charts/releases/download/trustify-infrastructure-0.1.0/trustify-infrastructure-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-26T09:30:14.412934836Z"
+generated: "2026-11-30T17:52:26.556130357Z"
