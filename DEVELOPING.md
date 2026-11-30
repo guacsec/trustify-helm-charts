@@ -17,6 +17,9 @@ Importer configuration runs as a pre-install/pre-upgrade hook after database
 migration. On fresh installs, it completes before the server and importer start.
 In native mode, the configuration job uses a fixed one-connection pool (minimum
 and maximum both 1), independently of application or job database pool settings.
+The native importer JSON is mounted from a Secret hook. Helm removes it after
+the pre-install/pre-upgrade hooks succeed and replaces any leftover Secret
+before the next native initialization run.
 
 The matrix uses `ghcr.io/guacsec/trustd:latest` plus the `.z` aliases for the two
 highest stable minor release lines (currently `0.7.z` and `0.6.z`). All three run

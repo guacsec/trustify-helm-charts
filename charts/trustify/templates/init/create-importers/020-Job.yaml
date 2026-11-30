@@ -37,8 +37,8 @@ spec:
       volumes:
         {{- if $native }}
         - name: init-data
-          configMap:
-            name: {{ include "trustification.common.name" $mod }}
+          secret:
+            secretName: {{ include "trustification.common.name" $mod }}
         {{- end }}
         {{- include "trustification.application.extraVolumes" $mod | nindent 8 }}
 

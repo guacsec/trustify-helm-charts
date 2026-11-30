@@ -3,7 +3,7 @@ templates:
   - templates/init/create-database/010-ConfigMap.yaml
   - templates/init/create-database/020-Job.yaml
   - templates/init/migrate-database/020-Job.yaml
-  - templates/init/create-importers/010-ConfigMap.yaml
+  - templates/init/create-importers/010-Secret.yaml
   - templates/init/create-importers/020-Job.yaml
 values:
   - ../../../values-minikube.yaml
@@ -85,8 +85,14 @@ tests:
             mountPath: /etc/init-data
             name: init-data
             readOnly: true
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: init-data
+            secret:
+              secretName: create-importers
   - it: preserves apostrophes in importer configuration as JSON
-    template: templates/init/create-importers/010-ConfigMap.yaml
+    template: templates/init/create-importers/010-Secret.yaml
     set:
       initialization.mode: trustd
       modules.createImporters.enabled: true
@@ -94,9 +100,17 @@ tests:
         vendor:
           description: "vendor's feed"
     asserts:
+      - isKind:
+          of: Secret
+      - equal:
+          path: type
+          value: Opaque
       - matchRegex:
-          path: data["importers.json"]
+          path: stringData["importers.json"]
           pattern: '"description": "vendor''s feed"'
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
       - equal:
           path: metadata.annotations["helm.sh/hook-weight"]
           value: "35"
@@ -202,8 +216,8 @@ tests:
       - equal:
           path: metadata.annotations["helm.sh/hook"]
           value: pre-install,pre-upgrade
-  - it: omits the importer JSON ConfigMap in legacy mode
-    template: templates/init/create-importers/010-ConfigMap.yaml
+  - it: omits the importer JSON Secret in legacy mode
+    template: templates/init/create-importers/010-Secret.yaml
     set:
       modules.createImporters.enabled: true
       initialization.mode: psql
