@@ -13,6 +13,11 @@ initialization/migration jobs. The pinned NGINX Ingress Controller chart uses
 Kind's existing port mappings; no cloud provider or LoadBalancer is needed. Disabled importer fixtures prevent external feed
 traffic; optional observability services remain disabled.
 
+Importer configuration runs as a pre-install/pre-upgrade hook after database
+migration. On fresh installs, it completes before the server and importer start.
+In native mode, the configuration job uses a fixed one-connection pool (minimum
+and maximum both 1), independently of application or job database pool settings.
+
 The matrix uses `ghcr.io/guacsec/trustd:latest` plus the `.z` aliases for the two
 highest stable minor release lines (currently `0.7.z` and `0.6.z`). All three run
 with the default `psql` mode; `latest` additionally runs with `trustd`. Tags are

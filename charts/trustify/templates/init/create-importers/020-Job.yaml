@@ -14,7 +14,7 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
     argocd.argoproj.io/sync-wave: "4"
     helm.sh/hook-weight: "40"
-    helm.sh/hook: "post-install,pre-upgrade"
+    helm.sh/hook: "pre-install,pre-upgrade"
     helm.sh/hook-delete-policy: before-hook-creation
 
 spec:
@@ -49,7 +49,13 @@ spec:
 
           {{- if $native }}
           env:
-            {{- include "trustification.postgres.envVars" ( dict "root" . "database" ( merge ( deepCopy (.Values.modules.createImporters.database | default dict ) ) (deepCopy .Values.database) ) ) | nindent 12 }}
+            {{- $database := merge (deepCopy (.Values.modules.createImporters.database | default dict)) (deepCopy .Values.database) }}
+            {{- include "trustification.postgres.envVars" (dict "root" . "database" (omit $database "minimumConnections" "maximumConnections")) | nindent 12 }}
+            # Importer configuration is sequential and only needs one connection.
+            - name: TRUSTD_DB_MIN_CONN
+              value: "1"
+            - name: TRUSTD_DB_MAX_CONN
+              value: "1"
 
           {{- else }}
           env:
