@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4.2.2
       - name: Test matrix selection
         run: python3 -m unittest discover -s hack/tests
-      - name: Resolve latest and the two stable minor image lines
+      - name: Resolve images for both initialization modes
         id: images
         env:
           GH_TOKEN: ${{ github.token }}
@@ -125,7 +125,7 @@ jobs:
         run: |
           for command in provision importers; do
             if ! docker run --rm --entrypoint /usr/local/bin/trustd "$TEST_IMAGE" db "$command" --help; then
-              echo "::error::The published latest image must contain trustd db $command (backend PR #2923). Native initialization is not skipped or replaced with psql."
+              echo "::error::Image $TEST_IMAGE must support trustd db $command for native initialization."
               exit 1
             fi
           done

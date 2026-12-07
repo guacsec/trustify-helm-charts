@@ -6,9 +6,9 @@ Requires authenticated GitHub CLI access and Docker with the buildx plugin.
 
 Read the backend's published stable releases and select the two highest minor
 release lines numerically, ignoring drafts and prereleases. Resolve their .z
-image aliases and latest to immutable manifest digests. Test all three with psql
-initialization, plus the same latest digest with trustd initialization, so the
-two modes cannot accidentally test different application builds.
+image aliases and latest to immutable manifest digests for psql initialization.
+Test latest and the backported 0.4.z, 0.5.z, and 0.6.z lines with trustd
+initialization. Both modes reuse the same digest for any shared tag.
 
 Print the matrix as JSON. In GitHub Actions, also set the matrix step output and
 write the selected tags, modes, and digests to the job summary. Fail if fewer
@@ -35,11 +35,14 @@ def release_lines(releases):
 
 
 def build_matrix(releases, resolve):
-    images = {tag: resolve(tag) for tag in ["latest", *release_lines(releases)]}
+    psql_tags = ["latest", *release_lines(releases)]
+    trustd_tags = ["latest", "0.6.z", "0.5.z", "0.4.z"]
+    images = {tag: resolve(tag) for tag in dict.fromkeys(psql_tags + trustd_tags)}
     return {"include": [
-        {"tag": tag, "image": image, "mode": "psql"}
-        for tag, image in images.items()
-    ] + [{"tag": "latest", "image": images["latest"], "mode": "trustd"}]}
+        {"tag": tag, "image": images[tag], "mode": mode}
+        for mode, tags in [("psql", psql_tags), ("trustd", trustd_tags)]
+        for tag in tags
+    ]}
 
 
 def resolve_image(tag):
