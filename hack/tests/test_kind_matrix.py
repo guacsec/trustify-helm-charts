@@ -19,7 +19,8 @@ spec.loader.exec_module(matrix)
 class MatrixTest(unittest.TestCase):
     def test_semver_order_ignores_newer_backports_and_prereleases(self):
         releases = [{"tag_name": tag} for tag in [
-            "v0.6.4", "v0.7.2", "v0.7.1", "v0.4.21", "v0.5.0", "v0.6.3", "nightly",
+            "v0.6.4", "v0.7.2", "v0.7.1", "v0.4.21", "v0.5.0", "v0.6.3",
+            "v0.3.6", "v0.2.19", "v0.1.1", "nightly",
         ]] + [
             {"tag_name": "v0.8.0", "prerelease": True},
             {"tag_name": "v1.0.0", "draft": True},
@@ -42,10 +43,18 @@ class MatrixTest(unittest.TestCase):
             ("0.4.z", "trustd", "image-for-0.4.z"),
         ])
 
-    def test_future_major_and_numeric_minor_ordering(self):
-        self.assertEqual(matrix.release_lines([
-            {"tag_name": tag} for tag in ["v0.9.0", "v0.10.0", "v1.0.0"]
-        ]), ["1.0.z", "0.10.z"])
+    def test_future_stable_lines_enter_native_matrix_automatically(self):
+        releases = [{"tag_name": tag} for tag in ["v0.9.0", "v0.10.0", "v1.0.0", "v0.7.3"]]
+        result = matrix.build_matrix(releases, lambda tag: f"image-for-{tag}")["include"]
+        self.assertEqual([(c["tag"], c["mode"]) for c in result], [
+            ("latest", "psql"),
+            ("1.0.z", "psql"),
+            ("0.10.z", "psql"),
+            ("latest", "trustd"),
+            ("1.0.z", "trustd"),
+            ("0.10.z", "trustd"),
+            ("0.9.z", "trustd"),
+        ])
 
     def test_missing_release_history_fails_instead_of_shrinking_matrix(self):
         with self.assertRaises(ValueError):

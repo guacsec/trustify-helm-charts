@@ -4,11 +4,10 @@
 Run from the repository root: python3 hack/kind-matrix.py
 Requires authenticated GitHub CLI access and Docker with the buildx plugin.
 
-Read the backend's published stable releases and select the two highest minor
-release lines numerically, ignoring drafts and prereleases. Resolve their .z
-image aliases and latest to immutable manifest digests for psql initialization.
-Test latest and the backported 0.4.z, 0.5.z, and 0.6.z lines with trustd
-initialization. Both modes reuse the same digest for any shared tag.
+Read the backend's published stable releases, ignoring drafts and prereleases.
+Test latest and the two highest minor lines with psql initialization. Test
+latest and all stable lines outside the exclusion list with trustd
+initialization. Both modes reuse the same immutable digest for any shared tag.
 
 Print the matrix as JSON. In GitHub Actions, also set the matrix step output and
 write the selected tags, modes, and digests to the job summary. Fail if fewer
@@ -21,6 +20,10 @@ import re
 import subprocess
 
 
+# Native initialization was backported to 0.4.z, 0.5.z, and 0.6.z.
+TRUSTD_EXCLUDED_LINES = {(0, 1), (0, 2), (0, 3), (0, 7)}
+
+
 def release_lines(releases):
     lines = set()
     for release in releases:
@@ -31,12 +34,16 @@ def release_lines(releases):
             lines.add(tuple(map(int, match.groups())))
     if len(lines) < 2:
         raise ValueError("expected at least two published stable minor release lines")
-    return [f"{major}.{minor}.z" for major, minor in sorted(lines, reverse=True)[:2]]
+    return sorted(lines, reverse=True)
 
 
 def build_matrix(releases, resolve):
-    psql_tags = ["latest", *release_lines(releases)]
-    trustd_tags = ["latest", "0.6.z", "0.5.z", "0.4.z"]
+    lines = release_lines(releases)
+    psql_tags = ["latest", *(f"{major}.{minor}.z" for major, minor in lines[:2])]
+    trustd_tags = ["latest"] + [
+        f"{major}.{minor}.z" for major, minor in lines
+        if (major, minor) not in TRUSTD_EXCLUDED_LINES
+    ]
     images = {tag: resolve(tag) for tag in dict.fromkeys(psql_tags + trustd_tags)}
     return {"include": [
         {"tag": tag, "image": images[tag], "mode": mode}

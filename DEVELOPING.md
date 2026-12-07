@@ -23,9 +23,11 @@ before the next native initialization run.
 
 The default `psql` mode uses `ghcr.io/guacsec/trustd:latest` and the `.z` aliases
 for the two highest stable minor release lines (currently `0.7.z` and `0.6.z`).
-Native `trustd` mode runs with `latest`, `0.6.z`, `0.5.z`, and `0.4.z`. Each tag
-is resolved once per workflow, and the workflow summary records the digests.
-Each native case requires both `trustd db provision` and `trustd db importers`.
+Native `trustd` mode uses `latest` and every stable release line except those in
+`TRUSTD_EXCLUDED_LINES` (`0.1.z`, `0.2.z`, `0.3.z`, and `0.7.z`). A new line
+joins the matrix once its first stable release is published. Each tag is resolved
+once per workflow, and the workflow summary records the digests. Each native
+case requires both `trustd db provision` and `trustd db importers`.
 
 The application chart's optional Helm test hooks (`tests.enabled=true`) check
 unauthenticated rejection, Keycloak client credentials, the seeded importer,
@@ -61,7 +63,7 @@ ct install --config .github/ct-install.yaml --charts charts/trustify \
 python3 hack/kind-ingress.py application
 ```
 
-For native initialization, use an image listed for `trustd` mode above and append
+For native initialization, use an image eligible for `trustd` mode and append
 `--set initialization.mode=trustd` inside `--helm-extra-set-args`.
 Each chart's `ci/kind-values.yaml` supplies the CI fixtures automatically.
 The PVC bootstrap uses the actual chart template. `ct` adds random suffixes to
