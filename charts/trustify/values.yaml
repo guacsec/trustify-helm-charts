@@ -27,6 +27,7 @@ initialization:
 # Optional Helm smoke tests; enabled by the Kind CI values only.
 tests:
   enabled: false
+  apiVersion: v3
 
 database: {}
 

@@ -21,13 +21,18 @@ The native importer JSON is mounted from a Secret hook. Helm removes it after
 the pre-install/pre-upgrade hooks succeed and replaces any leftover Secret
 before the next native initialization run.
 
-The matrix uses `ghcr.io/guacsec/trustd:latest` plus the `.z` aliases for the two
-highest stable minor release lines (currently `0.7.z` and `0.6.z`). All three run
-with the default `psql` mode; `latest` additionally runs with `trustd`. Tags are
-resolved once per workflow and the actual digests are recorded in its summary.
-The native case fails explicitly until `latest` contains both new commands;
-there is no fallback or silently skipped native coverage.
+The default `psql` mode uses `ghcr.io/guacsec/trustd:latest`, the `.z` aliases for
+the two highest stable minor release lines (currently `0.7.z` and `0.6.z`), and
+`0.4.z`.
+Native `trustd` mode uses `latest` and every stable release line except the image
+tags listed in `TRUSTD_EXCLUDED_TAGS` in `hack/kind-matrix.py`. The `0.1.z`,
+`0.2.z`, and `0.3.z` lines predate the native initialization backports. The
+`0.7.z` backport is tracked in [Trustify PR #2958](https://github.com/guacsec/trustify/pull/2958).
+A new line joins the matrix once its first stable release is published. Each tag
+is resolved once per workflow, and the workflow summary records the digests.
+Each native case requires both `trustd db provision` and `trustd db importers`.
 
+The matrix sets `tests.apiVersion` to `v2` for `0.4.z` and `v3` for other images.
 The application chart's optional Helm test hooks (`tests.enabled=true`) check
 unauthenticated rejection, Keycloak client credentials, the seeded importer,
 and SBOM upload/lookup/download. They use the application Service; separate
@@ -62,7 +67,7 @@ ct install --config .github/ct-install.yaml --charts charts/trustify \
 python3 hack/kind-ingress.py application
 ```
 
-For native initialization, use a suitable `latest` image and append
+For native initialization, use an image eligible for `trustd` mode and append
 `--set initialization.mode=trustd` inside `--helm-extra-set-args`.
 Each chart's `ci/kind-values.yaml` supplies the CI fixtures automatically.
 The PVC bootstrap uses the actual chart template. `ct` adds random suffixes to

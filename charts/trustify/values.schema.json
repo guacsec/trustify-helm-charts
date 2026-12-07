@@ -447,6 +447,15 @@
           "type": "boolean",
           "default": false,
           "description": "Enable the Helm functional smoke-test hooks."
+        },
+        "apiVersion": {
+          "type": "string",
+          "enum": [
+            "v2",
+            "v3"
+          ],
+          "default": "v3",
+          "description": "Trustify API version used by the Helm smoke tests."
         }
       }
     },

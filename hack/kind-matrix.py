@@ -4,11 +4,10 @@
 Run from the repository root: python3 hack/kind-matrix.py
 Requires authenticated GitHub CLI access and Docker with the buildx plugin.
 
-Read the backend's published stable releases and select the two highest minor
-release lines numerically, ignoring drafts and prereleases. Resolve their .z
-image aliases and latest to immutable manifest digests. Test all three with psql
-initialization, plus the same latest digest with trustd initialization, so the
-two modes cannot accidentally test different application builds.
+Read the backend's published stable releases, ignoring drafts and prereleases.
+Test latest, the two highest minor lines, and 0.4.z with psql initialization.
+Test latest and all stable lines outside the exclusion list with trustd
+initialization. Both modes reuse the same immutable digest for any shared tag.
 
 Print the matrix as JSON. In GitHub Actions, also set the matrix step output and
 write the selected tags, modes, and digests to the job summary. Fail if fewer
@@ -21,6 +20,11 @@ import re
 import subprocess
 
 
+# The native initialization backports start at 0.4.z. The 0.7.z backport
+# is tracked in guacsec/trustify#2958. These exclusions apply only to trustd mode.
+TRUSTD_EXCLUDED_TAGS = {"0.1.z", "0.2.z", "0.3.z", "0.7.z"}
+
+
 def release_lines(releases):
     lines = set()
     for release in releases:
@@ -31,15 +35,26 @@ def release_lines(releases):
             lines.add(tuple(map(int, match.groups())))
     if len(lines) < 2:
         raise ValueError("expected at least two published stable minor release lines")
-    return [f"{major}.{minor}.z" for major, minor in sorted(lines, reverse=True)[:2]]
+    return [f"{major}.{minor}.z" for major, minor in sorted(lines, reverse=True)]
 
 
 def build_matrix(releases, resolve):
-    images = {tag: resolve(tag) for tag in ["latest", *release_lines(releases)]}
+    release_tags = release_lines(releases)
+    psql_tags = ["latest", *release_tags[:2]]
+    if "0.4.z" in release_tags[2:]:
+        psql_tags.append("0.4.z")
+    trustd_tags = ["latest", *(tag for tag in release_tags if tag not in TRUSTD_EXCLUDED_TAGS)]
+    images = {tag: resolve(tag) for tag in dict.fromkeys(psql_tags + trustd_tags)}
     return {"include": [
-        {"tag": tag, "image": image, "mode": "psql"}
-        for tag, image in images.items()
-    ] + [{"tag": "latest", "image": images["latest"], "mode": "trustd"}]}
+        {
+            "tag": tag,
+            "image": images[tag],
+            "mode": mode,
+            "api_version": "v2" if tag == "0.4.z" else "v3",
+        }
+        for mode, tags in [("psql", psql_tags), ("trustd", trustd_tags)]
+        for tag in tags
+    ]}
 
 
 def resolve_image(tag):
@@ -66,9 +81,9 @@ def main():
             output.write(f"matrix={json.dumps(matrix)}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-            summary.write("| Image tag | Initialization | Resolved image |\n|---|---|---|\n")
+            summary.write("| Image tag | Initialization | Smoke-test API | Resolved image |\n|---|---|---|---|\n")
             for case in matrix["include"]:
-                summary.write(f"| {case['tag']} | {case['mode']} | `{case['image']}` |\n")
+                summary.write(f"| {case['tag']} | {case['mode']} | {case['api_version']} | `{case['image']}` |\n")
 
 
 if __name__ == "__main__":
