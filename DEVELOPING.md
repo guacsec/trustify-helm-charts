@@ -21,8 +21,9 @@ The native importer JSON is mounted from a Secret hook. Helm removes it after
 the pre-install/pre-upgrade hooks succeed and replaces any leftover Secret
 before the next native initialization run.
 
-The default `psql` mode uses `ghcr.io/guacsec/trustd:latest` and the `.z` aliases
-for the two highest stable minor release lines (currently `0.7.z` and `0.6.z`).
+The default `psql` mode uses `ghcr.io/guacsec/trustd:latest`, the `.z` aliases for
+the two highest stable minor release lines (currently `0.7.z` and `0.6.z`), and
+`0.4.z`.
 Native `trustd` mode uses `latest` and every stable release line except those in
 `TRUSTD_EXCLUDED_LINES` (`0.1.z`, `0.2.z`, `0.3.z`, and `0.7.z`). A new line
 joins the matrix once its first stable release is published. Each tag is resolved

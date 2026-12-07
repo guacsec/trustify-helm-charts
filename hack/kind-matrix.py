@@ -5,8 +5,8 @@ Run from the repository root: python3 hack/kind-matrix.py
 Requires authenticated GitHub CLI access and Docker with the buildx plugin.
 
 Read the backend's published stable releases, ignoring drafts and prereleases.
-Test latest and the two highest minor lines with psql initialization. Test
-latest and all stable lines outside the exclusion list with trustd
+Test latest, the two highest minor lines, and 0.4.z with psql initialization.
+Test latest and all stable lines outside the exclusion list with trustd
 initialization. Both modes reuse the same immutable digest for any shared tag.
 
 Print the matrix as JSON. In GitHub Actions, also set the matrix step output and
@@ -39,7 +39,10 @@ def release_lines(releases):
 
 def build_matrix(releases, resolve):
     lines = release_lines(releases)
-    psql_tags = ["latest", *(f"{major}.{minor}.z" for major, minor in lines[:2])]
+    psql_lines = lines[:2]
+    if (0, 4) in lines[2:]:
+        psql_lines.append((0, 4))
+    psql_tags = ["latest", *(f"{major}.{minor}.z" for major, minor in psql_lines)]
     trustd_tags = ["latest"] + [
         f"{major}.{minor}.z" for major, minor in lines
         if (major, minor) not in TRUSTD_EXCLUDED_LINES
