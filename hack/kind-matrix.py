@@ -20,8 +20,9 @@ import re
 import subprocess
 
 
-# Native initialization was backported to 0.4.z, 0.5.z, and 0.6.z.
-TRUSTD_EXCLUDED_LINES = {(0, 1), (0, 2), (0, 3), (0, 7)}
+# The native initialization backports start at 0.4.z. The 0.7.z backport
+# is tracked in guacsec/trustify#2958. These exclusions apply only to trustd mode.
+TRUSTD_EXCLUDED_TAGS = {"0.1.z", "0.2.z", "0.3.z", "0.7.z"}
 
 
 def release_lines(releases):
@@ -34,19 +35,15 @@ def release_lines(releases):
             lines.add(tuple(map(int, match.groups())))
     if len(lines) < 2:
         raise ValueError("expected at least two published stable minor release lines")
-    return sorted(lines, reverse=True)
+    return [f"{major}.{minor}.z" for major, minor in sorted(lines, reverse=True)]
 
 
 def build_matrix(releases, resolve):
-    lines = release_lines(releases)
-    psql_lines = lines[:2]
-    if (0, 4) in lines[2:]:
-        psql_lines.append((0, 4))
-    psql_tags = ["latest", *(f"{major}.{minor}.z" for major, minor in psql_lines)]
-    trustd_tags = ["latest"] + [
-        f"{major}.{minor}.z" for major, minor in lines
-        if (major, minor) not in TRUSTD_EXCLUDED_LINES
-    ]
+    release_tags = release_lines(releases)
+    psql_tags = ["latest", *release_tags[:2]]
+    if "0.4.z" in release_tags[2:]:
+        psql_tags.append("0.4.z")
+    trustd_tags = ["latest", *(tag for tag in release_tags if tag not in TRUSTD_EXCLUDED_TAGS)]
     images = {tag: resolve(tag) for tag in dict.fromkeys(psql_tags + trustd_tags)}
     return {"include": [
         {

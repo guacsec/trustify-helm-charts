@@ -24,11 +24,13 @@ before the next native initialization run.
 The default `psql` mode uses `ghcr.io/guacsec/trustd:latest`, the `.z` aliases for
 the two highest stable minor release lines (currently `0.7.z` and `0.6.z`), and
 `0.4.z`.
-Native `trustd` mode uses `latest` and every stable release line except those in
-`TRUSTD_EXCLUDED_LINES` (`0.1.z`, `0.2.z`, `0.3.z`, and `0.7.z`). A new line
-joins the matrix once its first stable release is published. Each tag is resolved
-once per workflow, and the workflow summary records the digests. Each native
-case requires both `trustd db provision` and `trustd db importers`.
+Native `trustd` mode uses `latest` and every stable release line except the image
+tags listed in `TRUSTD_EXCLUDED_TAGS` in `hack/kind-matrix.py`. The `0.1.z`,
+`0.2.z`, and `0.3.z` lines predate the native initialization backports. The
+`0.7.z` backport is tracked in [Trustify PR #2958](https://github.com/guacsec/trustify/pull/2958).
+A new line joins the matrix once its first stable release is published. Each tag
+is resolved once per workflow, and the workflow summary records the digests.
+Each native case requires both `trustd db provision` and `trustd db importers`.
 
 The matrix sets `tests.apiVersion` to `v2` for `0.4.z` and `v3` for other images.
 The application chart's optional Helm test hooks (`tests.enabled=true`) check
