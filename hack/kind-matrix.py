@@ -46,7 +46,12 @@ def build_matrix(releases, resolve):
     ]
     images = {tag: resolve(tag) for tag in dict.fromkeys(psql_tags + trustd_tags)}
     return {"include": [
-        {"tag": tag, "image": images[tag], "mode": mode}
+        {
+            "tag": tag,
+            "image": images[tag],
+            "mode": mode,
+            "api_version": "v2" if tag == "0.4.z" else "v3",
+        }
         for mode, tags in [("psql", psql_tags), ("trustd", trustd_tags)]
         for tag in tags
     ]}
@@ -76,9 +81,9 @@ def main():
             output.write(f"matrix={json.dumps(matrix)}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-            summary.write("| Image tag | Initialization | Resolved image |\n|---|---|---|\n")
+            summary.write("| Image tag | Initialization | Smoke-test API | Resolved image |\n|---|---|---|---|\n")
             for case in matrix["include"]:
-                summary.write(f"| {case['tag']} | {case['mode']} | `{case['image']}` |\n")
+                summary.write(f"| {case['tag']} | {case['mode']} | {case['api_version']} | `{case['image']}` |\n")
 
 
 if __name__ == "__main__":

@@ -25,8 +25,8 @@ def request(url, *, data=None, token=None, content_type=None, expected=(200,)):
 
 
 def main():
-    base = os.environ["API_URL"]
-    importer_url = f"{base}/api/v3/importer/ci-importer"
+    api = f"{os.environ['API_URL']}/api/{os.environ['API_VERSION']}"
+    importer_url = f"{api}/importer/ci-importer"
     request(importer_url, expected=(401, 403))
     form = urlencode({
         "grant_type": "client_credentials",
@@ -44,12 +44,12 @@ def main():
 
     document = Path("/tests/sbom.json").read_bytes()
     uploaded = json.loads(request(
-        f"{base}/api/v3/sbom", data=document, token=token,
+        f"{api}/sbom", data=document, token=token,
         content_type="application/json", expected=(201,),
     ))
     key = quote(uploaded["id"], safe="")
-    request(f"{base}/api/v3/sbom/{key}", token=token)
-    downloaded = request(f"{base}/api/v3/sbom/{key}/download", token=token)
+    request(f"{api}/sbom/{key}", token=token)
+    downloaded = request(f"{api}/sbom/{key}/download", token=token)
     assert json.loads(downloaded) == json.loads(document), "stored SBOM differs"
     print("PASS: authentication, seeded importer, SBOM upload, lookup and download")
 

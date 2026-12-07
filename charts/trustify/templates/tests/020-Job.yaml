@@ -26,6 +26,8 @@ spec:
           env:
             - name: API_URL
               value: {{ printf "%s://server:%s" (include "trustification.tls.http.protocol" (dict "root" .)) (include "trustification.tls.http.port" (dict "root" .)) | quote }}
+            - name: API_VERSION
+              value: {{ .Values.tests.apiVersion | quote }}
             - name: ISSUER_URL
               value: {{ include "trustification.oidc.issuerUrlForClient" (dict "root" . "clientId" "cli") | quote }}
             - name: CLIENT_ID

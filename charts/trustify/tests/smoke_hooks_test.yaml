@@ -31,8 +31,24 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
+            name: API_VERSION
+            value: v3
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
             name: CLIENT_SECRET
             value: 5460cc91-4e20-4edd-881c-b15b169f8a79
+  - it: passes the configured API version to the smoke test
+    template: templates/tests/020-Job.yaml
+    set:
+      tests.enabled: true
+      tests.apiVersion: v2
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: API_VERSION
+            value: v2
   - it: packages the functional checks and SBOM fixture
     template: templates/tests/010-ConfigMap.yaml
     set:
@@ -40,7 +56,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["smoke-test.py"]
-          pattern: /api/v3/sbom
+          pattern: API_VERSION
       - matchRegex:
           path: data["sbom.json"]
           pattern: CycloneDX

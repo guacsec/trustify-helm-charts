@@ -33,6 +33,8 @@ class MatrixTest(unittest.TestCase):
 
         result = matrix.build_matrix(releases, resolve)["include"]
         self.assertEqual(resolved, ["latest", "0.7.z", "0.6.z", "0.5.z", "0.4.z"])
+        self.assertEqual([c["tag"] for c in result if c["api_version"] == "v2"], ["0.4.z"])
+        self.assertEqual({c["api_version"] for c in result if c["tag"] != "0.4.z"}, {"v3"})
         self.assertEqual([(c["tag"], c["mode"], c["image"]) for c in result], [
             ("latest", "psql", "image-for-latest"),
             ("0.7.z", "psql", "image-for-0.7.z"),

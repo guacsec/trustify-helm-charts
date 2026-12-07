@@ -29,6 +29,7 @@ joins the matrix once its first stable release is published. Each tag is resolve
 once per workflow, and the workflow summary records the digests. Each native
 case requires both `trustd db provision` and `trustd db importers`.
 
+The matrix sets `tests.apiVersion` to `v2` for `0.4.z` and `v3` for other images.
 The application chart's optional Helm test hooks (`tests.enabled=true`) check
 unauthenticated rejection, Keycloak client credentials, the seeded importer,
 and SBOM upload/lookup/download. They use the application Service; separate
