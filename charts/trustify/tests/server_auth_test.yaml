@@ -1,0 +1,39 @@
+suite: Server OIDC permission mappings
+templates:
+  - templates/services/server/020-ConfigMap-auth.yaml
+values:
+  - ../../../values-minikube.yaml
+tests:
+  - it: maps correlation options to corresponding Keycloak document scopes
+    asserts:
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^        "create:document":\n(?:          - "[^"]+"\n)*          - "create\.correlationOption"$'
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^        "read:document":\n(?:          - "[^"]+"\n)*          - "read\.correlationOption"$'
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^        "update:document":\n(?:          - "[^"]+"\n)*          - "update\.correlationOption"$'
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^        "delete:document":\n(?:          - "[^"]+"\n)*          - "delete\.correlationOption"$'
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^      scopeMappings: \*keycloakScopeMappings$'
+  - it: grants Cognito browser writes through the manager group and CLI access through a dedicated scope
+    set:
+      authenticator.type: cognito
+    asserts:
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^      additionalPermissions:\n(?:        - "[^"]+"\n)*        - "read\.correlationOption"$'
+      - notMatchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^      additionalPermissions:\n(?:        - "[^"]+"\n)*        - "(create|update|delete)\.correlationOption"$'
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^      groupMappings:\n        manager:\n(?:          - "[^"]+"\n|\n)*          - "create\.correlationOption"\n(?:          - "[^"]+"\n|\n)*          - "update\.correlationOption"\n(?:          - "[^"]+"\n|\n)*          - "delete\.correlationOption"$'
+      - matchRegex:
+          path: data["auth.yaml"]
+          pattern: '(?m)^        "trustify/correlationOption":\n          - "create\.correlationOption"\n          - "read\.correlationOption"\n          - "update\.correlationOption"\n          - "delete\.correlationOption"$'
