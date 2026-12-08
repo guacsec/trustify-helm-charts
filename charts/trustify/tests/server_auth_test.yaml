@@ -8,32 +8,32 @@ tests:
     asserts:
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^        "create:document":\n(?:          - "[^"]+"\n)*          - "create\.correlationOption"$'
+          pattern: '(?m)^        "create:document":\n(          - "[^"]+"\n)*          - "create\.correlationOption"$'
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^        "read:document":\n(?:          - "[^"]+"\n)*          - "read\.correlationOption"$'
+          pattern: '(?m)^        "read:document":\n(          - "[^"]+"\n)*          - "read\.correlationOption"$'
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^        "update:document":\n(?:          - "[^"]+"\n)*          - "update\.correlationOption"$'
+          pattern: '(?m)^        "update:document":\n(          - "[^"]+"\n)*          - "update\.correlationOption"$'
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^        "delete:document":\n(?:          - "[^"]+"\n)*          - "delete\.correlationOption"$'
+          pattern: '(?m)^        "delete:document":\n(          - "[^"]+"\n)*          - "delete\.correlationOption"$'
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^      scopeMappings: \*keycloakScopeMappings$'
+          pattern: '(?m)^    - clientId: cli\n      issuerUrl: [^\n]+\n      scopeMappings: \*keycloakScopeMappings$'
   - it: grants Cognito browser writes through the manager group and CLI access through a dedicated scope
     set:
       authenticator.type: cognito
     asserts:
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^      additionalPermissions:\n(?:        - "[^"]+"\n)*        - "read\.correlationOption"$'
+          pattern: '(?m)^      additionalPermissions:\n(        - "[^"]+"\n)*        - "read\.correlationOption"$'
       - notMatchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^      additionalPermissions:\n(?:        - "[^"]+"\n)*        - "(create|update|delete)\.correlationOption"$'
+          pattern: '(?m)^      additionalPermissions:\n(        - "[^"]+"\n)*        - "(create|update|delete)\.correlationOption"$'
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^      groupMappings:\n        manager:\n(?:          - "[^"]+"\n|\n)*          - "create\.correlationOption"\n(?:          - "[^"]+"\n|\n)*          - "update\.correlationOption"\n(?:          - "[^"]+"\n|\n)*          - "delete\.correlationOption"$'
+          pattern: '(?m)^      groupMappings:\n        manager:\n(          - "[^"]+"\n|\n)*          - "create\.correlationOption"\n(          - "[^"]+"\n|\n)*          - "update\.correlationOption"\n(          - "[^"]+"\n|\n)*          - "delete\.correlationOption"$'
       - matchRegex:
           path: data["auth.yaml"]
-          pattern: '(?m)^        "trustify/correlationOption":\n          - "create\.correlationOption"\n          - "read\.correlationOption"\n          - "update\.correlationOption"\n          - "delete\.correlationOption"$'
+          pattern: '(?m)^    - clientId: cli\n      issuerUrl: [^\n]+\n\n*      scopeMappings:\n(        [^\n]+\n)*        "trustify/correlationOption":\n          - "create\.correlationOption"\n          - "read\.correlationOption"\n          - "update\.correlationOption"\n          - "delete\.correlationOption"$'
