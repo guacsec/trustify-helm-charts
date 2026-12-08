@@ -179,6 +179,14 @@ Deploy only the application:
 helm upgrade --install -n $NAMESPACE trustify charts/trustify --values values-ocp-aws.yaml --set-string appDomain=$APP_DOMAIN
 ```
 
+Cognito browser users receive read permissions, and users in the `manager`
+group also receive write permissions. For CLI access to correlation options,
+exploits and exploit intelligence, or weaknesses, add the `correlationOption`,
+`exploit`, and `weakness` scopes to the `trustify` Cognito resource server
+and allow the applicable scopes on the CLI app client. The client can then
+request `trustify/correlationOption`, `trustify/exploit`, or `trustify/weakness`
+when obtaining an access token.
+
 ## From a released chart
 
 Instead of using a local checkout, you can also use a released chart.
