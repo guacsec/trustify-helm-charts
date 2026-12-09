@@ -3,6 +3,22 @@ entries:
   trustify:
   - apiVersion: v2
     appVersion: 0.4.13
+    created: "2026-12-09T11:29:20.100242242Z"
+    description: A Helm chart for managing Trustify services on Kubernetes
+    digest: 30933cc38e8ccbbe2eaabb6a12e976fa65602ea57fa478c6ab712a463ce14501
+    home: https://trustification.io
+    icon: https://raw.githubusercontent.com/trustification/trustification/main/docs/branding/svg/trustification_icon_default.svg
+    kubeVersion: ^1.29.0
+    maintainers:
+    - email: jreimann@redhat.com
+      name: ctron
+    name: trustify
+    type: application
+    urls:
+    - https://github.com/guacsec/trustify-helm-charts/releases/download/trustify-0.3.6/trustify-0.3.6.tgz
+    version: 0.3.6
+  - apiVersion: v2
+    appVersion: 0.4.13
     created: "2026-11-30T17:52:26.270625579Z"
     description: A Helm chart for managing Trustify services on Kubernetes
     digest: a85dc02d4d11df112041a8c898303ac4ac9e6258206c43fa7650e5fb0588816b
@@ -803,4 +819,4 @@ entries:
     urls:
     - https://github.com/trustification/trustify-helm-charts/releases/download/trustify-infrastructure-0.1.0/trustify-infrastructure-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-30T17:52:26.556130357Z"
+generated: "2026-12-09T11:29:20.100667087Z"
